@@ -122,7 +122,11 @@ def start_localxpose(port):
 # ========== ROUTES ========== #
 @app.route('/')
 def home():
-    return render_template('index.html')
+    return render_template('index.html') # This is the original main page
+
+@app.route('/meet')
+def meet_interface():
+    return render_template('googlemeet/index.html')
 
 @app.route('/verify', methods=['POST'])
 def verify():
@@ -146,50 +150,65 @@ def show_menu():
     print(Fore.YELLOW + "1. Ngrok (Recommended)")
     print(Fore.YELLOW + "2. LocalXpose")
     print(Fore.YELLOW + "3. Tanpa tunneling (Local only)")
-    print(Fore.RED + "4. Exit")
+    print(Fore.GREEN + "4. Fake Google Meet interface") # New option
+    print(Fore.RED + "5. Exit") # Exit shifted
 
 def run_server():
     show_banner()
     
+    port = 5000  # Define port early for Flask thread
+
+    # Jalankan Flask di thread terpisah
+    # Start Flask early so it's ready for any option
+    flask_thread = threading.Thread(
+        target=lambda: app.run(
+            host='0.0.0.0',
+            port=port,
+            debug=False, # Set to True for dev if needed, but usually False for this setup
+            use_reloader=False
+        )
+    )
+    flask_thread.daemon = True
+    flask_thread.start()
+
+    time.sleep(3)  # Tunggu Flask startup
+
     while True:
         show_menu()
-        choice = input(Fore.CYAN + "\nPilihan (1-4): ").strip()
+        choice = input(Fore.CYAN + f"\nPilihan (1-5): ").strip() # Adjusted for 5 options
         
-        if choice == "4":
+        if choice == "5": # Exit condition updated
             print(Fore.RED + "\nKeluar dari program...")
             os._exit(0)
             
-        port = 5000
+        # Removed Flask thread start from here as it's started above
         
         # Jalankan Flask di thread terpisah
-        flask_thread = threading.Thread(
-            target=lambda: app.run(
-                host='0.0.0.0',
-                port=port,
-                debug=False,
-                use_reloader=False
-            )
-        )
-        flask_thread.daemon = True
-        flask_thread.start()
-        
-        time.sleep(3)  # Tunggu Flask startup
-        
         if choice == "1":
             url = start_ngrok(port)
             if url:
                 print(Fore.GREEN + f"\nServer aktif di: {url}")
+                print(Fore.CYAN + f"Fake Google Meet interface (if selected before) available at: {url}/meet")
         elif choice == "2":
             url = start_localxpose(port)
             if url:
                 print(Fore.GREEN + f"\nServer aktif di: {url}")
+                print(Fore.CYAN + f"Fake Google Meet interface (if selected before) available at: {url}/meet")
         elif choice == "3":
             print(Fore.YELLOW + f"\nServer lokal berjalan di: http://localhost:{port}")
+            print(Fore.CYAN + f"Fake Google Meet interface (if selected before) available at: http://localhost:{port}/meet")
+        elif choice == "4": # New handler for Google Meet
+            # Flask is already running. We just inform the user.
+            # If a tunnel is active, they should use that tunnel's URL + /meet
+            # If no tunnel, then localhost.
+            print(Fore.GREEN + "\nFake Google Meet Interface is active.")
+            print(Fore.YELLOW + "Access it via a previously selected tunnel URL + '/meet' path,")
+            print(Fore.YELLOW + f"or if no tunnel is active, at: http://localhost:{port}/meet")
         else:
             print(Fore.RED + "\nPilihan tidak valid!")
             continue
         
-        print(Fore.BLUE + "\nTekan Enter untuk kembali ke menu atau 'q' untuk keluar")
+        print(Fore.BLUE + "\nTekan Enter untuk kembali ke menu atau 'q' untuk keluar.")
         if input().lower() == 'q':
             os._exit(0)
         
