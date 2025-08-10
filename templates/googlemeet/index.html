@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Google Meet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='googlemeet/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="video-area">
+            <div class="video-tile" id="video-tile-1">User 1</div>
+            <div class="video-tile" id="video-tile-2">User 2</div>
+            <!-- More video streams can be added here -->
+        </div>
+        <div class="controls-bar">
+            <button class="control-button" id="mute-button">Mute</button>
+            <button class="control-button" id="camera-button">Camera Off</button>
+            <button class="control-button" id="end-call-button">End Call</button>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='googlemeet/script.js') }}"></script>
+</body>
+</html>
